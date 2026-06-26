@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#060610">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Manthano | Premium Crypto Alerts</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23060610' stroke='%23f0a500' stroke-width='3'/%3E%3Ctext x='50' y='65' font-size='40' text-anchor='middle' fill='%23f0a500' font-family='Arial'%3EM%3C/text%3E%3C/svg%3E">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#060610;color:#e8ecf4;overflow-x:hidden;-webkit-font-smoothing:antialiased;touch-action:manipulation}
+
+/* ===== THEME SYSTEM ===== */
+:root{--bg:#060610;--card-bg:rgba(255,255,255,.02);--text:#e8ecf4;--text-dim:#5a6278;--accent:#f0a500;--accent-glow:rgba(240,165,0,.35);--positive:#00e676;--negative:#ff5252;--border:rgba(255,255,255,.06);--card-glow:transparent}
+body.light-theme{--bg:#f0f2f5;--card-bg:rgba(255,255,255,.75);--text:#1a1a2e;--text-dim:#6b7280;--accent:#d48806;--accent-glow:rgba(212,136,6,.25);--positive:#059669;--negative:#dc2626;--border:rgba(0,0,0,.08);--card-glow:transparent}
+body.light-theme{background:#f0f2f5;color:var(--text)}
+body.light-theme .card{background:var(--card-bg);border-color:var(--border)}
+body.light-theme .mini-stat{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.05)}
+body.light-theme .search-bar input{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.08);color:var(--text)}
+body.light-theme .icon-btn{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.06)}
+body.light-theme .modal-card{background:rgba(255,255,255,.95);border-color:rgba(0,0,0,.08);color:var(--text)}
+body.light-theme .hud-card{background:rgba(255,255,255,.95);border-color:rgba(0,0,0,.08)}
+body.light-theme .notif-toast{background:rgba(255,255,255,.95);border-color:rgba(0,0,0,.08)}
+body.light-theme .status-badge{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.06)}
+body.light-theme .footer{background:rgba(255,255,255,.6);border-color:rgba(0,0,0,.06)}
+body.light-theme .sentiment-label strong{color:var(--text)}
+body.light-theme .price-main{color:var(--text)}
+body.light-theme .card-name h3{color:var(--text)}
+body.light-theme .mini-stat-value{color:#4a5060}
+body.light-theme .modal-field input, body.light-theme .modal-field textarea, body.light-theme .modal-field select{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.08);color:var(--text)}
+
+/* ===== COSMIC BACKGROUND ===== */
+#cosmos{position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--bg);transition:background .5s}
+#cosmos canvas{position:absolute;inset:0;opacity:.7}
+
+/* ===== TOP RIGHT CONTROLS ===== */
+.top-controls{position:fixed;top:16px;right:16px;z-index:100;display:flex;gap:8px}
+.theme-toggle, .feedback-trigger{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--card-bg);backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;font-size:18px;color:var(--text)}
+.theme-toggle:hover, .feedback-trigger:hover{transform:scale(1.1);border-color:var(--accent)}
+
+/* ===== PULL TO REFRESH ===== */
+.ptr-indicator{position:fixed;top:0;left:0;right:0;z-index:99;height:60px;display:flex;align-items:center;justify-content:center;transform:translateY(-60px);transition:transform .3s;pointer-events:none}
+.ptr-indicator.visible{transform:translateY(0)}
+.ptr-spinner{width:24px;height:24px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:ptrSpin .8s linear infinite}
+@keyframes ptrSpin{to{transform:rotate(360deg)}}
+
+/* ===== NOTIFICATION TOAST ===== */
+.notif-toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-120%);z-index:1000;background:rgba(10,12,20,.88);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px 22px;display:flex;align-items:center;gap:16px;box-shadow:0 12px 40px rgba(0,0,0,.4);transition:transform .5s cubic-bezier(.4,0,.2,1);max-width:92vw}
+.notif-toast.visible{transform:translateX(-50%) translateY(0)}
+.notif-toast p{font-size:13px;color:#a0a8c0;white-space:nowrap}
+.notif-toast .toast-actions{display:flex;gap:8px}
+.notif-toast button{padding:8px 16px;border-radius:10px;border:none;font-size:12px;font-weight:600;cursor:pointer;transition:all .3s}
+.notif-toast .btn-enable{background:#00d4ff;color:#060610}
+.notif-toast .btn-enable:hover{background:#33ddff;transform:translateY(-1px)}
+.notif-toast .btn-dismiss{background:rgba(255,255,255,.04);color:#6b7280;border:1px solid rgba(255,255,255,.06)}
+.notif-toast .btn-dismiss:hover{color:#a0a8c0;border-color:rgba(255,255,255,.12)}
+
+/* ===== HUD NOTIFICATION ===== */
+.hud-overlay{position:fixed;top:0;left:0;right:0;z-index:900;display:none;justify-content:center;pointer-events:none;padding-top:20px}
+.hud-overlay.active{display:flex;pointer-events:auto}
+.hud-card{background:rgba(10,12,20,.92);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:20px 28px;min-width:320px;max-width:420px;width:90%;box-shadow:0 16px 50px rgba(0,0,0,.5);transform:translateY(-40px);opacity:0;transition:all .5s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
+.hud-overlay.active .hud-card{transform:translateY(0);opacity:1}
+.hud-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#f0a500,transparent);animation:hudPulse 2s infinite}
+@keyframes hudPulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hud-header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.hud-icon{font-size:28px;animation:hudIconPop .6s cubic-bezier(.4,0,.2,1)}
+@keyframes hudIconPop{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.15) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+.hud-header h4{font-size:17px;font-weight:600;color:#fff;letter-spacing:-.3px}
+.hud-body{font-size:13px;color:#8b92a8;line-height:1.6;margin-bottom:16px}
+.hud-price{font-size:32px;font-weight:200;letter-spacing:-1px;color:#fff;margin-bottom:4px}
+.hud-target{font-size:12px;color:#5a6278;margin-bottom:16px}
+.hud-actions{display:flex;gap:10px}
+.hud-actions button{flex:1;padding:12px;border-radius:12px;border:none;font-size:13px;font-weight:600;cursor:pointer;transition:all .3s}
+.hud-actions .btn-view{background:rgba(240,165,0,.12);color:#f0a500;border:1px solid rgba(240,165,0,.2)}
+.hud-actions .btn-view:hover{background:rgba(240,165,0,.2)}
+.hud-actions .btn-dismiss-hud{background:rgba(255,255,255,.04);color:#6b7280;border:1px solid rgba(255,255,255,.06)}
+.hud-actions .btn-dismiss-hud:hover{color:#a0a8c0;border-color:rgba(255,255,255,.12)}
+
+/* ===== GLOBAL MUTE HUD ===== */
+.mute-hud{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);z-index:950;background:rgba(240,165,0,.92);backdrop-filter:blur(16px);border-radius:50px;padding:12px 28px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 30px rgba(240,165,0,.25);cursor:pointer;transition:all .4s cubic-bezier(.4,0,.2,1);border:none;color:#060610;font-size:14px;font-weight:700;pointer-events:none;opacity:0}
+.mute-hud.active{transform:translateX(-50%) translateY(0);pointer-events:auto;opacity:1}
+.mute-hud:hover{background:rgba(240,165,0,1);transform:translateX(-50%) translateY(-2px)}
+.mute-hud .mute-icon{font-size:18px;animation:mutePulse 1.5s infinite}
+@keyframes mutePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+
+/* ===== ALERTS & GENERAL MODALS ===== */
+.modal-overlay{position:fixed;inset:0;z-index:800;background:rgba(0,0,0,.5);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;opacity:0;transition:opacity .4s}
+.modal-overlay.active{display:flex;opacity:1}
+.modal-card{width:90%;max-width:400px;background:rgba(10,12,20,.95);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.5);transform:scale(.92);transition:transform .4s cubic-bezier(.4,0,.2,1);color:var(--text)}
+.modal-overlay.active .modal-card{transform:scale(1)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.modal-header h3{font-size:20px;font-weight:600;letter-spacing:-.3px;display:flex;align-items:center;gap:10px}
+.modal-header .modal-close{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.03);color:#6b7280;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;font-size:20px}
+.modal-header .modal-close:hover{background:rgba(255,255,255,.08);color:#fff}
+.modal-field{margin-bottom:20px}
+.modal-field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#5a6278;margin-bottom:8px}
+.modal-field input, .modal-field textarea, .modal-field select{width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.03);color:#e8ecf4;font-size:15px;outline:none;transition:all .3s;font-family:inherit}
+.modal-field input:focus, .modal-field textarea:focus, .modal-field select:focus{border-color:rgba(240,165,0,.25);background:rgba(240,165,0,.03);box-shadow:0 0 20px rgba(240,165,0,.06)}
+.modal-field input::placeholder, .modal-field textarea::placeholder{color:#3a4050}
+.modal-save{width:100%;padding:16px;border-radius:14px;border:none;background:linear-gradient(135deg,#f0a500,#e08900);color:#060610;font-size:15px;font-weight:700;cursor:pointer;transition:all .3s}
+.modal-save:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(240,165,0,.25)}
+.modal-save:active{transform:scale(.98)}
+.modal-current-price{text-align:center;padding:16px;background:rgba(255,255,255,.02);border-radius:14px;margin-bottom:20px;border:1px solid rgba(255,255,255,.04)}
+.modal-current-price .label{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#5a6278;margin-bottom:4px}
+.modal-current-price .value{font-size:28px;font-weight:200;letter-spacing:-.5px;color:#fff}
+
+/* ===== PORTFOLIO SUMMARY BAR ===== */
+.portfolio-bar{position:relative;z-index:2;background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;backdrop-filter:blur(16px)}
+.portfolio-bar .pf-title{font-size:12px;text-transform:uppercase;letter-spacing:2px;color:var(--text-dim)}
+.portfolio-bar .pf-value{font-size:24px;font-weight:700;color:var(--text);letter-spacing:-.5px}
+.portfolio-bar .pf-value.positive{color:var(--positive)}
+.portfolio-bar .pf-value.negative{color:var(--negative)}
+.portfolio-bar .pf-change{font-size:14px;font-weight:600;padding:4px 10px;border-radius:8px}
+.portfolio-bar .pf-change.positive{background:rgba(0,230,118,.08);color:var(--positive)}
+.portfolio-bar .pf-change.negative{background:rgba(255,82,82,.08);color:var(--negative)}
+
+/* ===== HEADER ===== */
+header{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:20px 0 16px;flex-wrap:wrap;gap:12px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:44px;height:44px;border-radius:14px;border:1.5px solid rgba(240,165,0,.25);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#f0a500;background:rgba(240,165,0,.05)}
+.logo-text h1{font-size:26px;font-weight:700;background:linear-gradient(135deg,#f0a500,#ff6b35);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.5px}
+.logo-text span{font-size:11px;color:#5a6278;letter-spacing:3px;text-transform:uppercase}
+.status-bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.status-badge{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:20px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);font-size:12px;color:#8b92a8}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#00e676;box-shadow:0 0 8px rgba(0,230,118,.3);animation:dotPulse 2.5s infinite}
+.status-dot.failover{background:#f59e0b;box-shadow:0 0 8px rgba(245,158,11,.3)}
+.status-dot.reconnecting{background:#3b82f6;box-shadow:0 0 8px rgba(59,130,246,.3);animation:dotPulse 1s infinite}
+@keyframes dotPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+.last-updated{font-size:11px;color:#4a5060}
+
+/* ===== SENTIMENT STRIP ===== */
+.sentiment-strip{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:24px;padding:12px 0 20px;flex-wrap:wrap}
+.sentiment-gauge{display:flex;align-items:center;gap:12px}
+.sentiment-gauge svg{flex-shrink:0}
+.sentiment-label{font-size:12px;color:#8b92a8}
+.sentiment-label strong{color:var(--text);font-weight:600}
+.sentiment-divider{width:1px;height:24px;background:rgba(255,255,255,.06)}
+.avg-change{font-size:13px;font-weight:600;color:#8b92a8}
+.avg-change.positive{color:#00e676}
+.avg-change.negative{color:#ff5252}
+
+/* ===== SEARCH ===== */
+.search-bar{position:relative;z-index:2;max-width:480px;margin:0 auto 24px}
+.search-bar input{width:100%;padding:14px 20px 14px 48px;border-radius:14px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.03);color:var(--text);font-size:15px;outline:none;transition:all .3s}
+.search-bar input:focus{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04);box-shadow:0 0 20px rgba(255,255,255,.03)}
+.search-bar::before{content:"🔍";position:absolute;left:18px;top:50%;transform:translateY(-50%);font-size:16px;opacity:.3}
+
+/* ===== GRID ===== */
+.grid{position:relative;z-index:2;display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px;margin-bottom:40px}
+
+/* ===== CARD — CRYSTAL GLASSMORPHISM WITH BORDER GLOW ===== */
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:20px;padding:22px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:transform 0.4s cubic-bezier(.25,.8,.25,1),box-shadow 0.4s cubic-bezier(.25,.8,.25,1),border-color 0.4s cubic-bezier(.25,.8,.25,1),background-color 0.4s cubic-bezier(.25,.8,.25,1);position:relative;overflow:hidden;opacity:0;transform:translateY(30px);box-shadow:0 8px 32px 0 rgba(0,0,0,0.2)}
+.card.visible{opacity:1;transform:translateY(0)}
+.card::before{content:'';position:absolute;inset:0;border-radius:20px;padding:1px;background:linear-gradient(135deg,transparent,var(--card-glow,transparent),transparent);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;transition:opacity 0.4s}
+.card:hover{transform:translateY(-4px) scale(1.02);border-color:rgba(255,255,255,0.15);box-shadow:0 16px 40px rgba(0,0,0,0.35),0 0 20px var(--card-glow,transparent);--card-glow:var(--accent-glow)}
+body.light-theme .card:hover{border-color:rgba(0,0,0,0.15);box-shadow:0 16px 40px rgba(0,0,0,0.12),0 0 20px var(--card-glow,transparent)}
+.card.favorited{border-color:rgba(240,165,0,.3);--card-glow:rgba(240,165,0,.15)}
+.card.favorited::after{content:'★';position:absolute;top:10px;right:10px;font-size:10px;color:rgba(240,165,0,.7);pointer-events:none}
+.card.lion-trigger{animation:lionFlash 1.5s ease-out}
+@keyframes lionFlash{0%{border-color:rgba(240,165,0,.6);box-shadow:0 0 40px rgba(240,165,0,.4)}100%{border-color:rgba(255,255,255,.06);box-shadow:none}}
+
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.card-title{display:flex;align-items:center;gap:12px}
+.card-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}
+.card-icon.btc{background:linear-gradient(135deg,#f7931a,#d4850a);color:#fff}
+.card-icon.eth{background:linear-gradient(135deg,#627eea,#4c63d2);color:#fff}
+.card-icon.bnb{background:linear-gradient(135deg,#f3ba2f,#d4a020);color:#000}
+.card-icon.sol{background:linear-gradient(135deg,#14f195,#9945ff);color:#fff}
+.card-icon.xrp{background:linear-gradient(135deg,#23292f,#1a1f24);color:#fff;border:1px solid #333}
+.card-icon.doge{background:linear-gradient(135deg,#c2a633,#a08820);color:#fff}
+.card-icon.ada{background:linear-gradient(135deg,#0033ad,#002080);color:#fff}
+.card-icon.trx{background:linear-gradient(135deg,#ff060a,#cc0000);color:#fff}
+.card-icon.avax{background:linear-gradient(135deg,#e84142,#c03030);color:#fff}
+.card-icon.link{background:linear-gradient(135deg,#2a5ada,#1e3f99);color:#fff}
+.card-name h3{font-size:17px;font-weight:600;color:var(--text);letter-spacing:-.2px}
+.card-name span{font-size:11px;color:#5a6278;text-transform:uppercase;letter-spacing:1px}
+.card-actions{display:flex;gap:6px}
+
+/* ===== MICRO-WIDGET: AI SENTIMENT ENGINE ===== */
+.ai-sentiment-widget{background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.04);border-radius:10px;padding:8px 12px;margin-bottom:14px;transition:all 0.3s ease}
+body.light-theme .ai-sentiment-widget{background:rgba(0,0,0,0.02);border-color:rgba(0,0,0,0.04)}
+.ai-sentiment-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.ai-sentiment-title{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);font-weight:700;display:flex;align-items:center;gap:4px}
+.ai-sentiment-title::before{content:'';display:inline-block;width:5px;height:5px;background:#00e676;border-radius:50%;box-shadow:0 0 6px #00e676}
+.ai-sentiment-output{font-size:11px;font-weight:700;letter-spacing:0.2px}
+.ai-sentiment-output.bullish{color:var(--positive)}
+.ai-sentiment-output.bearish{color:var(--negative)}
+.ai-sentiment-track{height:4px;background:rgba(255,255,255,0.05);border-radius:10px;overflow:hidden;position:relative}
+body.light-theme .ai-sentiment-track{background:rgba(0,0,0,0.06)}
+.ai-sentiment-bar{height:100%;width:50%;background:linear-gradient(90deg,var(--negative),var(--accent),var(--positive));border-radius:10px;transition:width 0.6s cubic-bezier(0.25, 0.8, 0.25, 1)}
+
+/* ===== FAVORITE & BELL BUTTONS ===== */
+.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.05);background:rgba(255,255,255,.02);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;font-size:15px;position:relative;flex-shrink:0;color:var(--text)}
+.icon-btn:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);transform:scale(1.08)}
+.icon-btn:active{transform:scale(.95)}
+.icon-btn.fav-active{border-color:rgba(240,165,0,.3);background:rgba(240,165,0,.08);color:#f0a500}
+.icon-btn.has-alert{border-color:rgba(0,230,118,.25);background:rgba(0,230,118,.06);color:#00e676}
+.icon-btn.has-alert::after{content:'';position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:#00e676;box-shadow:0 0 6px rgba(0,230,118,.5);animation:bellDot 2s infinite}
+@keyframes bellDot{0%,100%{opacity:1}50%{opacity:.4}}
+.icon-btn.triggered{border-color:rgba(240,165,0,.4);background:rgba(240,165,0,.1);color:#f0a500;animation:bellShake .5s infinite}
+@keyframes bellShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+
+/* ===== PRICE SECTION ===== */
+.price-row{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:6px}
+.price-section{margin-bottom:14px}
+.price-main{font-size:30px;font-weight:700;color:var(--text);letter-spacing:-.5px;transition:color .15s}
+.price-flash-up{animation:flashUp .7s ease-out}
+.price-flash-down{animation:flashDown .7s ease-out}
+@keyframes flashUp{0%{color:#00e676;text-shadow:0 0 16px rgba(0,230,118,.4)}100%{color:var(--text);text-shadow:none}}
+@keyframes flashDown{0%{color:#ff5252;text-shadow:0 0 16px rgba(255,82,82,.4)}100%{color:var(--text);text-shadow:none}}
+.price-change{font-size:13px;padding:4px 10px;border-radius:8px;display:inline-block;font-weight:600}
+.price-change.positive{background:rgba(0,230,118,.08);color:#00e676}
+.price-change.negative{background:rgba(255,82,82,.08);color:#ff5252}
+
+/* ===== SPARKLINE ===== */
+.sparkline-wrap{margin-bottom:14px;height:44px;position:relative;opacity:.8}
+.sparkline-wrap svg{width:100%;height:100%;display:block}
+
+/* ===== MINI STATS ===== */
+.mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.mini-stat{padding:8px 10px;background:rgba(255,255,255,.015);border-radius:10px;border:1px solid rgba(255,255,255,.03)}
+.mini-stat-label{font-size:10px;color:#4a5060;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.mini-stat-value{font-size:13px;font-weight:600;color:#a0a8c0}
+
+/* ===== PORTFOLIO INPUT ===== */
+.portfolio-input{display:flex;gap:8px;margin-bottom:14px}
+.portfolio-input input{flex:1;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02);color:var(--text);font-size:13px;outline:none;transition:all .3s}
+.portfolio-input input:focus{border-color:rgba(240,165,0,.2);background:rgba(240,165,0,.03)}
+.portfolio-input input::placeholder{color:#3a4050}
+.pf-result{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(255,255,255,.015);border-radius:10px;margin-bottom:14px}
+.pf-result-label{font-size:11px;color:#4a5060}
+.pf-result-value{font-size:14px;font-weight:600}
+.pf-result-value.positive{color:#00e676}
+.pf-result-value.negative{color:#ff5252}
+
+/* ===== TRADE DIVIDER ===== */
+.trade-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);margin:0 -22px 14px;padding:0 22px}
+
+/* ===== PRIMARY TRADE BUTTONS ===== */
+.trade-buttons{display:flex;flex-direction:column;gap:8px}
+.trade-btn-primary{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 20px;border-radius:14px;text-decoration:none;text-align:center;font-size:15px;font-weight:700;letter-spacing:-.2px;transition:all .35s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden;border:none;cursor:pointer}
+.trade-btn-primary::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .35s}
+.trade-btn-primary:hover{transform:translateY(-2px)}
+.trade-btn-primary:active{transform:translateY(0) scale(.98)}
+
+/* Binance — Gold */
+.trade-binance{background:linear-gradient(135deg,#F0B90B 0%,#F8D12F 50%,#F0B90B 100%);color:#0a0a12;box-shadow:0 4px 20px rgba(240,185,11,.2),inset 0 1px 0 rgba(255,255,255,.25)}
+.trade-binance::before{background:linear-gradient(135deg,#FFE066 0%,#F0B90B 100%)}
+.trade-binance:hover{box-shadow:0 8px 32px rgba(240,185,11,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+.trade-binance:hover::before{opacity:1}
+.trade-binance .btn-icon{width:22px;height:22px;border-radius:6px;background:rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+
+/* Coinbase — Blue */
+.trade-coinbase{background:linear-gradient(135deg,#0052FF 0%,#3D7EFF 50%,#0052FF 100%);color:#fff;box-shadow:0 4px 20px rgba(0,82,255,.2),inset 0 1px 0 rgba(255,255,255,.15)}
+.trade-coinbase::before{background:linear-gradient(135deg,#5B9BFF 0%,#0052FF 100%)}
+.trade-coinbase:hover{box-shadow:0 8px 32px rgba(0,82,255,.35),inset 0 1px 0 rgba(255,255,255,.15)}
+.trade-coinbase:hover::before{opacity:1}
+.trade-coinbase .btn-icon{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+
+/* ===== CHART ===== */
+.chart-container{display:none;margin-top:14px;padding:14px;background:rgba(0,0,0,.15);border-radius:16px;border:1px solid rgba(255,255,255,.04)}
+.chart-container.active{display:block;animation:chartFade .4s ease}
+@keyframes chartFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.chart-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.chart-title{font-size:13px;color:#f0a500;font-weight:600}
+.chart-close{background:none;border:none;color:#5a6278;font-size:20px;cursor:pointer;transition:color .2s}
+.chart-close:hover{color:#ff5252}
+.tv-chart{height:360px;border-radius:12px;overflow:hidden}
+
+/* ===== FOOTER ===== */
+.footer{position:relative;z-index:2;margin:30px auto 20px;padding:12px 28px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:50px;backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;gap:14px;font-size:12px;color:#4a5060;max-width:fit-content}
+.footer a{color:#f0a500;text-decoration:none;transition:color .3s}
+.footer a:hover{color:#fff}
+.footer svg{width:18px;height:18px;fill:#e4405f}
+
+/* ===== NO RESULTS ===== */
+.no-results{text-align:center;padding:60px 20px;color:#5a6278;font-size:16px}
+.no-results-icon{font-size:44px;margin-bottom:14px;opacity:.4}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+.container{padding:16px}
+header{flex-direction:column;align-items:flex-start}
+.logo-text h1{font-size:22px}
+.status-bar{width:100%;justify-content:space-between}
+.grid{grid-template-columns:1fr;gap:14px}
+.card{padding:18px}
+.price-main{font-size:26px}
+.trade-divider{margin:0 -18px 14px;padding:0 18px}
+.tv-chart{height:280px}
+.notif-toast{padding:12px 16px}
+.notif-toast p{font-size:12px;white-space:normal}
+.hud-card{min-width:auto;padding:18px 22px}
+.modal-card{padding:22px}
+.footer{margin:20px auto}
+.sentiment-strip{gap:14px}
+.portfolio-bar{padding:12px 16px}
+.portfolio-bar .pf-value{font-size:20px}
+.top-controls{top:12px;right:12px}
+.theme-toggle, .feedback-trigger{width:36px;height:36px;font-size:16px}
+}
+
+/* ===== REDUCED MOTION ===== */
+@media(prefers-reduced-motion:reduce){
+*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+.card{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<div id="cosmos"><canvas id="cosmosCanvas"></canvas></div>
+
+<div class="top-controls">
+    <button class="feedback-trigger" id="feedbackTrigger" title="Send Feedback">💬</button>
+    <button class="theme-toggle" id="themeToggle" title="Toggle theme">🌙</button>
+</div>
+
+<div class="ptr-indicator" id="ptrIndicator"><div class="ptr-spinner"></div></div>
+
+<div class="notif-toast" id="notifToast">
+<p>Enable background alerts for price notifications</p>
+<div class="toast-actions">
+<button class="btn-enable" id="btnEnableNotif">Enable</button>
+<button class="btn-dismiss" id="btnDismissNotif">Dismiss</button>
+</div>
+</div>
+
+<div class="hud-overlay" id="hudOverlay">
+<div class="hud-card" id="hudCard">
+<div class="hud-header">
+<span class="hud-icon" id="hudIcon">🦁</span>
+<h4 id="hudTitle">Price Alert Triggered</h4>
+</div>
+<p class="hud-body" id="hudBody">Your target price has been reached.</p>
+<div class="hud-price" id="hudPrice">--</div>
+<div class="hud-target" id="hudTarget">Target: --</div>
+<div class="hud-actions">
+<button class="btn-view" id="btnHudView">View Asset</button>
+<button class="btn-dismiss-hud" id="btnHudDismiss">Dismiss</button>
+</div>
+</div>
+</div>
+
+<button class="mute-hud" id="muteHud">
+<span class="mute-icon">🦁</span>
+<span>Stop Lion Alarm</span>
+</button>
+
+<div class="modal-overlay" id="alertModal">
+<div class="modal-card">
+<div class="modal-header">
+<h3><span id="modalCoinIcon">🦁</span> <span id="modalCoinName">Set Alert</span></h3>
+<button class="modal-close" id="modalClose">&times;</button>
+</div>
+<div class="modal-current-price">
+<div class="label">Current Price</div>
+<div class="value" id="modalCurrentPrice">--</div>
+</div>
+<div class="modal-field">
+<label>Target Price (USDT)</label>
+<input type="number" id="modalAlertPrice" placeholder="0.00" step="0.01">
+</div>
+<div class="modal-field">
+<label>Alert Type</label>
+<select id="modalAlertType">
+<option value="above">Price goes ABOVE target</option>
+<option value="below">Price goes BELOW target</option>
+<option value="percent">Percent change (±%)</option>
+</select>
+</div>
+<button class="modal-save" id="modalSaveAlert">Set Alert</button>
+</div>
+</div>
+
+<div class="modal-overlay" id="feedbackModal">
+<div class="modal-card">
+<div class="modal-header">
+<h3><span>💬</span> Send Feedback</h3>
+<button class="modal-close" id="feedbackClose">&times;</button>
+</div>
+<div class="modal-field">
+<label>Your Contact (Telegram / Email)</label>
+<input type="text" id="fbContact" placeholder="@username or email...">
+</div>
+<div class="modal-field">
+<label>Message / Suggestion</label>
+<textarea id="fbMessage" rows="4" placeholder="What should we improve or add in the premium version?..." style="width:100%; padding:14px 16px; border-radius:14px; border:1px solid rgba(255,255,255,.06); background:rgba(255,255,255,.03); color:#e8ecf4; font-size:15px; outline:none; resize:none; font-family:inherit;"></textarea>
+</div>
+<button class="modal-save" id="modalSendFeedback">Submit Feedback</button>
+</div>
+</div>
+
+<div class="container">
+
+<header>
+<div class="logo">
+<div class="logo-icon">M</div>
+<div class="logo-text">
+<h1>Manthano</h1>
+<span>Premium Crypto Alerts</span>
+</div>
+</div>
+<div class="status-bar">
+<div class="status-badge">
+<div class="status-dot" id="statusDot"></div>
+<span id="statusText">Connecting...</span>
+</div>
+<div class="last-updated" id="lastUpdated">--:--:--</div>
+</div>
+</header>
+
+<div class="portfolio-bar" id="portfolioBar">
+<div>
+<div class="pf-title">Portfolio Value</div>
+<div class="pf-value" id="pfValue">$0.00</div>
+</div>
+<div class="pf-change" id="pfChange">+0.00%</div>
+</div>
+
+<div class="sentiment-strip">
+<div class="sentiment-gauge">
+<svg id="sentimentArc" viewBox="0 0 120 68" width="100" height="56">
+<path d="M 10 62 A 50 50 0 0 1 110 62" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="7" stroke-linecap="round"/>
+<path id="sentimentFill" d="M 10 62 A 50 50 0 0 1 110 62" fill="none" stroke="url(#sentGrad)" stroke-width="7" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="157"/>
+<line id="sentimentNeedle" x1="60" y1="62" x2="60" y2="18" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+<circle cx="60" cy="62" r="4" fill="#fff" opacity=".4"/>
+<defs>
+<linearGradient id="sentGrad" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0%" stop-color="#ff5252"/>
+<stop offset="50%" stop-color="#f0a500"/>
+<stop offset="100%" stop-color="#00e676"/>
+</linearGradient>
+</defs>
+</svg>
+<div class="sentiment-label">
+<strong id="sentimentText">Calculating...</strong><br>
+Market Sentiment
+</div>
+</div>
+<div class="sentiment-divider"></div>
+<div class="avg-change" id="avgChange">Avg: --</div>
+</div>
+
+<div class="search-bar">
+<input type="text" id="searchInput" placeholder="Search assets by name or symbol...">
+</div>
+
+<div class="grid" id="cryptoGrid"></div>
+
+<div class="no-results" id="noResults" style="display:none">
+<div class="no-results-icon">🔍</div>
+<p>No assets found matching your search.</p>
+</div>
+
+<div class="footer">
+<span>Copyright &copy; 2026 Manthano</span>
+<span>|</span>
+<a href="https://www.instagram.com/kalud_phos" target="_blank" rel="noopener noreferrer">
+<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+</a>
+</div>
+
+</div>
+
+<script>
+
+// ============================================================
+// MANTHANO V5 — FUTURE EDITION WITH FEEDBACK VIA EMAIL
+// Lion Roar Engine | WebSocket Streaming | Sparklines | Portfolio | Theme System
+// ============================================================
+
+const CRYPTO_CONFIG = [
+    { id:"btc", binanceSymbol:"BTCUSDT", tvSymbol:"BINANCE:BTCUSDT", name:"Bitcoin", icon:"₿" },
+    { id:"eth", binanceSymbol:"ETHUSDT", tvSymbol:"BINANCE:ETHUSDT", name:"Ethereum", icon:"Ξ" },
+    { id:"bnb", binanceSymbol:"BNBUSDT", tvSymbol:"BINANCE:BNBUSDT", name:"BNB", icon:"B" },
+    { id:"sol", binanceSymbol:"SOLUSDT", tvSymbol:"BINANCE:SOLUSDT", name:"Solana", icon:"S" },
+    { id:"xrp", binanceSymbol:"XRPUSDT", tvSymbol:"BINANCE:XRPUSDT", name:"XRP", icon:"X" },
+    { id:"doge", binanceSymbol:"DOGEUSDT", tvSymbol:"BINANCE:DOGEUSDT", name:"Dogecoin", icon:"D" },
+    { id:"ada", binanceSymbol:"ADAUSDT", tvSymbol:"BINANCE:ADAUSDT", name:"Cardano", icon:"A" },
+    { id:"trx", binanceSymbol:"TRXUSDT", tvSymbol:"BINANCE:TRXUSDT", name:"TRON", icon:"T" },
+    { id:"avax", binanceSymbol:"AVAXUSDT", tvSymbol:"BINANCE:AVAXUSDT", name:"Avalanche", icon:"V" },
+    { id:"link", binanceSymbol:"LINKUSDT", tvSymbol:"BINANCE:LINKUSDT", name:"Chainlink", icon:"L" }
+];
+
+const SIMULATED_BASE = { btc:67500, eth:3520, bnb:605, sol:148.5, xrp:0.62, doge:0.165, ada:0.48, trx:0.115, avax:36.2, link:18.5 };
+const SPARKLINE_POINTS = 40;
+const WS_RECONNECT_DELAYS = [1000, 2000, 5000, 10000, 15000];
+
+let currentData = {}, alerts = [], ws = null, pollInterval = null, isFailover = false;
+let audioCtx = null, alarmLoopInterval = null, activeAlarmNodes = [];
+let notifPermission = 'default', originalTitle = document.title, faviconPulseInterval = null;
+let modalCoinId = null, favorites = [], priceHistory = {}, portfolio = {};
+let wsReconnectAttempt = 0, wsReconnectTimer = null;
+let isDarkTheme = true, ptrStartY = 0, ptrActive = false;
+
+let rollingPriceStreams = {};
+
+// ============================================================
+// THEME SYSTEM
+// ============================================================
+
+function initTheme() {
+    var saved = localStorage.getItem('manthano_theme');
+    if (saved === 'light') { isDarkTheme = false; applyTheme(); }
+    else if (saved === 'dark') { isDarkTheme = true; applyTheme(); }
+    else {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+            isDarkTheme = false; applyTheme();
+        }
+    }
+    document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+}
+
+function toggleTheme() {
+    isDarkTheme = !isDarkTheme;
+    applyTheme();
+    localStorage.setItem('manthano_theme', isDarkTheme ? 'dark' : 'light');
+}
+
+function applyTheme() {
+    document.body.classList.toggle('light-theme', !isDarkTheme);
+    document.getElementById('themeToggle').textContent = isDarkTheme ? '🌙' : '☀️';
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = isDarkTheme ? '#060610' : '#f0f2f5';
+}
+
+// ============================================================
+// PULL TO REFRESH
+// ============================================================
+
+function initPullToRefresh() {
+    var container = document.body;
+    var indicator = document.getElementById('ptrIndicator');
+
+    container.addEventListener('touchstart', function(e) {
+        if (window.scrollY === 0) {
+            ptrStartY = e.touches[0].clientY;
+            ptrActive = true;
+        }
+    }, { passive: true });
+
+    container.addEventListener('touchmove', function(e) {
+        if (!ptrActive) return;
+        var diff = e.touches[0].clientY - ptrStartY;
+        if (diff > 60 && window.scrollY === 0) {
+            indicator.classList.add('visible');
+        }
+    }, { passive: true });
+
+    container.addEventListener('touchend', function() {
+        if (!ptrActive) return;
+        ptrActive = false;
+        if (indicator.classList.contains('visible')) {
+            indicator.classList.remove('visible');
+            if (ws) { ws.close(); initWebSocket(); }
+            else { fetchFallbackData(); }
+        }
+    });
+}
+
+// ============================================================
+// LION ROAR SOUND ENGINE (Pure Web Audio API)
+// ============================================================
+
+function ensureAudioContext() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+}
+
+function playLionRoar() {
+    var ctx = ensureAudioContext();
+    var now = ctx.currentTime;
+    var dur = 2.8;
+
+    var master = ctx.createGain();
+    master.gain.value = 0.7;
+    master.connect(ctx.destination);
+
+    var subOsc = ctx.createOscillator();
+    var subGain = ctx.createGain();
+    subOsc.type = 'sine';
+    subOsc.frequency.setValueAtTime(45, now);
+    subOsc.frequency.linearRampToValueAtTime(55, now + 0.5);
+    subOsc.frequency.linearRampToValueAtTime(40, now + dur);
+    subGain.gain.setValueAtTime(0, now);
+    subGain.gain.linearRampToValueAtTime(0.18, now + 0.4);
+    subGain.gain.setValueAtTime(0.18, now + 1.6);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    subOsc.connect(subGain);
+    subGain.connect(master);
+    subOsc.start(now);
+    subOsc.stop(now + dur + 0.1);
+
+    var growlOsc = ctx.createOscillator();
+    var growlGain = ctx.createGain();
+    var growlFilter = ctx.createBiquadFilter();
+    growlOsc.type = 'sawtooth';
+    growlOsc.frequency.setValueAtTime(95, now);
+    var vibrato = ctx.createOscillator();
+    var vibratoGain = ctx.createGain();
+    vibrato.type = 'sine';
+    vibrato.frequency.value = 5.5;
+    vibratoGain.gain.value = 12;
+    vibrato.connect(vibratoGain);
+    vibratoGain.connect(growlOsc.frequency);
+    vibrato.start(now);
+    vibrato.stop(now + dur + 0.1);
+    growlFilter.type = 'lowpass';
+    growlFilter.frequency.setValueAtTime(500, now);
+    growlFilter.frequency.exponentialRampToValueAtTime(120, now + dur);
+    growlFilter.Q.value = 3;
+    growlGain.gain.setValueAtTime(0, now);
+    growlGain.gain.linearRampToValueAtTime(0.14, now + 0.35);
+    growlGain.gain.setValueAtTime(0.14, now + 1.5);
+    growlGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    growlOsc.connect(growlFilter);
+    growlFilter.connect(growlGain);
+    growlGain.connect(master);
+    growlOsc.start(now);
+    growlOsc.stop(now + dur + 0.1);
+
+    var attackOsc = ctx.createOscillator();
+    var attackGain = ctx.createGain();
+    var attackFilter = ctx.createBiquadFilter();
+    attackOsc.type = 'sawtooth';
+    attackOsc.frequency.setValueAtTime(220, now);
+    attackOsc.frequency.exponentialRampToValueAtTime(80, now + 0.18);
+    attackFilter.type = 'lowpass';
+    attackFilter.frequency.setValueAtTime(900, now);
+    attackFilter.frequency.exponentialRampToValueAtTime(250, now + 0.18);
+    attackGain.gain.setValueAtTime(0.22, now);
+    attackGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    attackOsc.connect(attackFilter);
+    attackFilter.connect(attackGain);
+    attackGain.connect(master);
+    attackOsc.start(now);
+    attackOsc.stop(now + 0.3);
+
+    var f1Osc = ctx.createOscillator();
+    var f1Gain = ctx.createGain();
+    var f1Filter = ctx.createBiquadFilter();
+    f1Osc.type = 'sawtooth';
+    f1Osc.frequency.value = 280;
+    f1Filter.type = 'bandpass';
+    f1Filter.frequency.value = 280;
+    f1Filter.Q.value = 8;
+    f1Gain.gain.setValueAtTime(0, now + 0.1);
+    f1Gain.gain.linearRampToValueAtTime(0.05, now + 0.4);
+    f1Gain.gain.exponentialRampToValueAtTime(0.001, now + 2.0);
+    f1Osc.connect(f1Filter);
+    f1Filter.connect(f1Gain);
+    f1Gain.connect(master);
+    f1Osc.start(now + 0.1);
+    f1Osc.stop(now + 2.1);
+
+    var f2Osc = ctx.createOscillator();
+    var f2Gain = ctx.createGain();
+    var f2Filter = ctx.createBiquadFilter();
+    f2Osc.type = 'sawtooth';
+    f2Osc.frequency.value = 480;
+    f2Filter.type = 'bandpass';
+    f2Filter.frequency.value = 480;
+    f2Filter.Q.value = 10;
+    f2Gain.gain.setValueAtTime(0, now + 0.15);
+    f2Gain.gain.linearRampToValueAtTime(0.03, now + 0.5);
+    f2Gain.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
+    f2Osc.connect(f2Filter);
+    f2Filter.connect(f2Gain);
+    f2Gain.connect(master);
+    f2Osc.start(now + 0.15);
+    f2Osc.stop(now + 1.9);
+
+    var bufLen = Math.floor(ctx.sampleRate * dur);
+    var noiseBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    var noiseData = noiseBuf.getChannelData(0);
+    for (var i = 0; i < bufLen; i++) noiseData[i] = Math.random() * 2 - 1;
+    var noiseSrc = ctx.createBufferSource();
+    noiseSrc.buffer = noiseBuf;
+    var noiseFilter = ctx.createBiquadFilter();
+    var noiseGain = ctx.createGain();
+    noiseFilter.type = 'bandpass';
+    noiseFilter.frequency.setValueAtTime(350, now);
+    noiseFilter.frequency.exponentialRampToValueAtTime(200, now + dur);
+    noiseFilter.Q.value = 0.8;
+    noiseGain.gain.setValueAtTime(0, now);
+    noiseGain.gain.linearRampToValueAtTime(0.07, now + 0.3);
+    noiseGain.gain.setValueAtTime(0.07, now + 1.4);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    noiseSrc.connect(noiseFilter);
+    noiseFilter.connect(noiseGain);
+    noiseGain.connect(master);
+    noiseSrc.start(now);
+
+    var tremolo = ctx.createOscillator();
+    var tremoloDepth = ctx.createGain();
+    tremolo.type = 'sine';
+    tremolo.frequency.value = 4.2;
+    tremoloDepth.gain.value = 0.06;
+    tremolo.connect(tremoloDepth);
+    tremoloDepth.connect(master.gain);
+    tremolo.start(now);
+    tremolo.stop(now + dur + 0.1);
+
+    var delay = ctx.createDelay(1.0);
+    delay.delayTime.value = 0.12;
+    var fb = ctx.createGain();
+    fb.gain.value = 0.15;
+    var echoWet = ctx.createGain();
+    echoWet.gain.value = 0.25;
+    master.connect(delay);
+    delay.connect(fb);
+    fb.connect(delay);
+    delay.connect(echoWet);
+    echoWet.connect(ctx.destination);
+
+    activeAlarmNodes.push(
+        {osc:subOsc, gain:subGain}, {osc:growlOsc, gain:growlGain},
+        {osc:attackOsc, gain:attackGain}, {osc:f1Osc, gain:f1Gain},
+        {osc:f2Osc, gain:f2Gain}, {osc:vibrato, gain:vibratoGain},
+        {osc:tremolo, gain:tremoloDepth}, {osc:noiseSrc, gain:noiseGain}
+    );
+}
+
+function startAlarmLoop() {
+    stopAlarmLoop();
+    playLionRoar();
+    alarmLoopInterval = setInterval(playLionRoar, 3500);
+    document.getElementById('muteHud').classList.add('active');
+}
+
+function stopAlarmLoop() {
+    if (alarmLoopInterval) { clearInterval(alarmLoopInterval); alarmLoopInterval = null; }
+    activeAlarmNodes.forEach(function(n) {
+        try { n.osc.stop(); } catch(e) {}
+        try { n.gain.disconnect(); } catch(e) {}
+    });
+    activeAlarmNodes = [];
+    document.getElementById('muteHud').classList.remove('active');
+    stopTitlePulse();
+    stopFaviconPulse();
+}
+
+document.addEventListener('click', function() { ensureAudioContext(); }, { once: true });
+document.addEventListener('touchstart', function() { ensureAudioContext(); }, { once: true });
+
+// ============================================================
+// NOTIFICATION ENGINE
+// ============================================================
+
+function requestNotificationPermission() {
+    if (!('Notification' in window)) return;
+    Notification.requestPermission().then(function(p) {
+        notifPermission = p;
+        document.getElementById('notifToast').classList.remove('visible');
+        if (p === 'granted') {
+            new Notification('Manthano', { body: 'Background alerts enabled. Lion guard is watching.', icon: 'https://manthano.app/og-image.png' });
+        }
+    });
+}
+
+function sendBrowserNotification(title, body) {
+    if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title, { body: body, icon: 'https://manthano.app/og-image.png', tag: 'manthano-alert', requireInteraction: true });
+    }
+}
+
+function showNotifToast() {
+    if ('Notification' in window && Notification.permission === 'default') {
+        setTimeout(function() { document.getElementById('notifToast').classList.add('visible'); }, 2000);
+    }
+}
+
+var hudTimeout = null;
+function showHUD(coinName, targetPrice, currentPrice, coinId) {
+    document.getElementById('hudTitle').textContent = coinName + ' Alert';
+    document.getElementById('hudBody').textContent = 'The lion has spotted your target price!';
+    document.getElementById('hudPrice').textContent = formatPrice(currentPrice);
+    document.getElementById('hudTarget').textContent = 'Target: ' + formatPrice(targetPrice);
+    document.getElementById('hudOverlay').classList.add('active');
+    document.getElementById('btnHudView').onclick = function() {
+        hideHUD();
+        var el = document.getElementById('card-' + coinId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    if (hudTimeout) clearTimeout(hudTimeout);
+    hudTimeout = setTimeout(hideHUD, 12000);
+}
+
+function hideHUD() {
+    document.getElementById('hudOverlay').classList.remove('active');
+    if (hudTimeout) clearTimeout(hudTimeout);
+}
+
+function startTitlePulse(coinName) {
+    originalTitle = document.title;
+    var flash = true;
+    window.titlePulseInterval = setInterval(function() {
+        document.title = flash ? '🦁 ' + coinName + ' ALERT!' : '⬤ ' + coinName + ' ALERT!';
+        flash = !flash;
+    }, 800);
+}
+
+function stopTitlePulse() {
+    if (window.titlePulseInterval) { clearInterval(window.titlePulseInterval); window.titlePulseInterval = null; }
+    document.title = originalTitle;
+}
+
+function startFaviconPulse() {
+    var c = document.createElement('canvas'); c.width = c.height = 32;
+    var x = c.getContext('2d'); var on = true;
+    faviconPulseInterval = setInterval(function() {
+        x.clearRect(0,0,32,32);
+        x.beginPath(); x.arc(16,16,14,0,Math.PI*2);
+        x.fillStyle = on ? '#f0a500' : '#060610'; x.fill();
+        x.strokeStyle = on ? '#ffcc00' : '#f0a500'; x.lineWidth = 2; x.stroke();
+        var link = document.querySelector('link[rel="icon"]');
+        if (link) link.href = c.toDataURL();
+        on = !on;
+    }, 600);
+}
+
+function stopFaviconPulse() {
+    if (faviconPulseInterval) { clearInterval(faviconPulseInterval); faviconPulseInterval = null; }
+    var link = document.querySelector('link[rel="icon"]');
+    if (link) link.href = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23060610' stroke='%23f0a500' stroke-width='3'/%3E%3Ctext x='50' y='65' font-size='40' text-anchor='middle' fill='%23f0a500' font-family='Arial'%3EM%3C/text%3E%3C/svg%3E";
+}
+
+// ============================================================
+// COSMIC BACKGROUND
+// ============================================================
+
+var cosmosInitModule = (function initCosmos() {
+    var canvas = document.getElementById('cosmosCanvas');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var w, h, stars = [];
+    function resize() { w = canvas.width = innerWidth; h = canvas.height = innerHeight; }
+    function create() {
+        stars = [];
+        for (var i = 0; i < 90; i++) {
+            stars.push({
+                x: Math.random() * w, y: Math.random() * h,
+                r: Math.random() * 1.0 + 0.2,
+                s: Math.random() * 0.1 + 0.03,
+                ph: Math.random() * Math.PI * 2,
+                tw: Math.random() * 0.006 + 0.002
+            });
+        }
+    }
+    function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (var i = 0; i < stars.length; i++) {
+            var s = stars[i];
+            s.ph += s.tw;
+            s.y -= s.s;
+            if (s.y < -5) { s.y = h + 5; s.x = Math.random() * w; }
+            var a = 0.3 + 0.7 * Math.sin(s.ph);
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(200,210,255,' + a.toFixed(3) + ')';
+            ctx.fill();
+        }
+        requestAnimationFrame(draw);
+    }
+    resize(); create(); draw();
+    addEventListener('resize', function() { resize(); create(); });
+});
+
+// ============================================================
+// DATA & FORMATTING
+// ============================================================
+
+function formatPrice(p) {
+    if (p >= 1000) return '$' + p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (p >= 1) return '$' + p.toFixed(4);
+    return '$' + p.toFixed(6);
+}
+
+function formatPercent(v) { return (v >= 0 ? '+' : '') + v.toFixed(2) + '%'; }
+
+function formatVolume(v) {
+    if (v >= 1e9) return (v / 1e9).toFixed(2) + 'B';
+    if (v >= 1e6) return (v / 1e6).toFixed(2) + 'M';
+    if (v >= 1e3) return (v / 1e3).toFixed(2) + 'K';
+    return v.toFixed(2);
+}
+
+function getTimeString() { return new Date().toTimeString().split(' ')[0]; }
+
+function updateSentiment() {
+    var total = 0, count = 0;
+    CRYPTO_CONFIG.forEach(function(c) {
+        if (currentData[c.id]) { total += currentData[c.id].changePercent; count++; }
+    });
+    var avg = count > 0 ? total / count : 0;
+    var clamped = Math.max(-10, Math.min(10, avg));
+    var norm = (clamped + 10) / 20;
+    var fill = document.getElementById('sentimentFill');
+    var offset = 157 - (norm * 157);
+    if (fill) fill.setAttribute('stroke-dashoffset', offset.toFixed(1));
+    
+    var angle = Math.PI * norm;
+    var nx = 60 - 42 * Math.cos(angle);
+    var ny = 62 - 42 * Math.sin(angle);
+    var needle = document.getElementById('sentimentNeedle');
+    if (needle) {
+        needle.setAttribute('x2', nx.toFixed(1));
+        needle.setAttribute('y2', ny.toFixed(1));
+    }
+    var text = document.getElementById('sentimentText');
+    if (text) {
+        if (avg > 2) text.textContent = 'Bullish';
+        else if (avg > 0.5) text.textContent = 'Slightly Bullish';
+        else if (avg > -0.5) text.textContent = 'Neutral';
+        else if (avg > -2) text.textContent = 'Slightly Bearish';
+        else text.textContent = 'Bearish';
+    }
+    var avgEl = document.getElementById('avgChange');
+    if (avgEl) {
+        avgEl.textContent = 'Avg: ' + formatPercent(avg);
+        avgEl.className = 'avg-change ' + (avg >= 0 ? 'positive' : 'negative');
+    }
+}
+
+// ============================================================
+// SPARKLINE SYSTEM
+// ============================================================
+
+function initPriceHistory() {
+    CRYPTO_CONFIG.forEach(function(c) {
+        priceHistory[c.id] = [];
+        rollingPriceStreams[c.id] = [];
+        var base = SIMULATED_BASE[c.id];
+        for (var i = 0; i < SPARKLINE_POINTS; i++) {
+            priceHistory[c.id].push(base * (1 + (Math.random() - 0.5) * 0.01));
+        }
+    });
+}
+
+function pushPrice(coinId, price) {
+    if (!priceHistory[coinId]) priceHistory[coinId] = [];
+    priceHistory[coinId].push(price);
+    if (priceHistory[coinId].length > SPARKLINE_POINTS) priceHistory[coinId].shift();
+
+    if (!rollingPriceStreams[coinId]) rollingPriceStreams[coinId] = [];
+    rollingPriceStreams[coinId].push({ timestamp: Date.now(), price: price });
+    
+    let dynamicCutoff = Date.now() - 60000;
+    while(rollingPriceStreams[coinId].length > 0 && rollingPriceStreams[coinId][0].timestamp < dynamicCutoff) {
+        rollingPriceStreams[coinId].shift();
+    }
+}
+
+function renderSparkline(coinId) {
+    var svg = document.getElementById('spark-' + coinId);
+    if (!svg) return;
+    var data = priceHistory[coinId];
+    if (!data || data.length < 2) return;
+    var w = 120, h = 40, pad = 2;
+    var min = Infinity, max = -Infinity;
+    for (var i = 0; i < data.length; i++) {
+        if (data[i] < min) min = data[i];
+        if (data[i] > max) max = data[i];
+    }
+    var range = max - min || 1;
+    var points = '';
+    var areaPoints = '0,' + h + ' ';
+    for (var i = 0; i < data.length; i++) {
+        var x = (i / (data.length - 1)) * w;
+        var y = h - pad - ((data[i] - min) / range) * (h - pad * 2);
+        points += x.toFixed(1) + ',' + y.toFixed(1) + ' ';
+        areaPoints += x.toFixed(1) + ',' + y.toFixed(1) + ' ';
+    }
+    areaPoints += w + ',' + h;
+    var isUp = data[data.length - 1] >= data[0];
+    var color = isUp ? '#00e676' : '#ff5252';
+    var colorFade = isUp ? 'rgba(0,230,118,' : 'rgba(255,82,82,';
+    svg.innerHTML =
+        '<defs><linearGradient id="sg-' + coinId + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="' + colorFade + '0.25)"/>' +
+        '<stop offset="100%" stop-color="' + colorFade + '0)"/>' +
+        '</linearGradient></defs>' +
+        '<polygon points="' + areaPoints + '" fill="url(#sg-' + coinId + ')"/>' +
+        '<polyline points="' + points + '" fill="none" stroke="' + color + '" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>';
+}
+
+// ============================================================
+// PORTFOLIO SYSTEM
+// ============================================================
+
+function loadPortfolio() {
+    try { portfolio = JSON.parse(localStorage.getItem('manthano_portfolio')) || {}; } catch(e) { portfolio = {}; }
+}
+
+function savePortfolio() {
+    try { localStorage.setItem('manthano_portfolio', JSON.stringify(portfolio)); } catch(e) {}
+}
+
+function updatePortfolio(coinId) {
+    var qtyInput = document.getElementById('pf-qty-' + coinId);
+    var costInput = document.getElementById('pf-cost-' + coinId);
+    if (!qtyInput || !costInput) return;
+    var qty = parseFloat(qtyInput.value) || 0;
+    var cost = parseFloat(costInput.value) || 0;
+    if (qty > 0) {
+        portfolio[coinId] = { quantity: qty, avgCost: cost };
+    } else {
+        delete portfolio[coinId];
+    }
+    savePortfolio();
+    updatePortfolioSummary();
+    updatePortfolioDisplay(coinId);
+}
+
+function updatePortfolioDisplay(coinId) {
+    var data = currentData[coinId];
+    var pf = portfolio[coinId];
+    var valEl = document.getElementById('pf-val-' + coinId);
+    var pnlEl = document.getElementById('pf-pnl-' + coinId);
+    if (!valEl || !pnlEl) return;
+    if (!pf || !data || !data.price) {
+        valEl.textContent = '$0.00';
+        pnlEl.textContent = '0.00%';
+        pnlEl.className = 'pf-result-value';
+        return;
+    }
+    var value = pf.quantity * data.price;
+    var invested = pf.quantity * pf.avgCost;
+    var pnl = invested > 0 ? ((value - invested) / invested) * 100 : 0;
+    valEl.textContent = formatPrice(value);
+    pnlEl.textContent = formatPercent(pnl);
+    pnlEl.className = 'pf-result-value ' + (pnl >= 0 ? 'positive' : 'negative');
+}
+
+function updatePortfolioSummary() {
+    var totalValue = 0, totalInvested = 0;
+    CRYPTO_CONFIG.forEach(function(c) {
+        var pf = portfolio[c.id];
+        var data = currentData[c.id];
+        if (pf && data && data.price) {
+            totalValue += pf.quantity * data.price;
+            totalInvested += pf.quantity * pf.avgCost;
+        }
+    });
+    var pnl = totalInvested > 0 ? ((totalValue - totalInvested) / totalInvested) * 100 : 0;
+    var valEl = document.getElementById('pfValue');
+    var chEl = document.getElementById('pfChange');
+    if (valEl) valEl.textContent = formatPrice(totalValue);
+    if (chEl) {
+        chEl.textContent = formatPercent(pnl);
+        chEl.className = 'pf-change ' + (pnl >= 0 ? 'positive' : 'negative');
+    }
+}
+
+// ============================================================
+// CLIENT-SIDE AI PREDICTIVE SENTIMENT ENGINE
+// ============================================================
+
+function calculateAISentimernt(coinId) {
+    let dataset = rollingPriceStreams[coinId] || [];
+    if (dataset.length < 2) {
+        return { score: 50, label: "NEUTRAL SYNAPSE" };
+    }
+
+    let prices = dataset.map(d => d.price);
+    
+    let calcEMA = (dataWindow, period) => {
+        let k = 2 / (period + 1);
+        let ema = dataWindow[0];
+        for (let i = 1; i < dataWindow.length; i++) {
+            ema = dataWindow[i] * k + ema * (1 - k);
+        }
+        return ema;
+    };
+
+    let shortPeriod = Math.min(5, prices.length);
+    let longPeriod = Math.min(15, prices.length);
+    let emaShort = calcEMA(prices, shortPeriod);
+    let emaLong = calcEMA(prices, longPeriod);
+    
+    let priceVelocityFactor = emaLong !== 0 ? (emaShort - emaLong) / emaLong : 0;
+
+    let gains = 0, losses = 0;
+    for (let i = 1; i < prices.length; i++) {
+        let diff = prices[i] - prices[i - 1];
+        if (diff > 0) gains += diff;
+        else losses += Math.abs(diff);
+    }
+    
+    let rsiScale = 50;
+    if (gains + losses > 0) {
+        let rs = gains / (losses || 0.00001);
+        rsiScale = 100 - (100 / (1 + rs));
+    }
+
+    let predictiveComponent = rsiScale + (priceVelocityFactor * 2500);
+    let finalScore = Math.max(5, Math.min(95, predictiveComponent));
+
+    let label = "NEUTRAL SYNAPSE";
+    if (finalScore >= 75) label = "STRONG IMPULSE";
+    else if (finalScore > 55) label = "PREDICTIVE BULLISH";
+    else if (finalScore < 25) label = "CAPITULATION ALERT";
+    else if (finalScore < 45) label = "PREDICTIVE BEARISH";
+
+    return { score: Math.round(finalScore), label: label };
+}
+
+function updateCardAISentiment(coinId) {
+    let widget = document.getElementById(`ai-sentiment-${coinId}`);
+    if (!widget) return;
+    
+    let state = calculateAISentimernt(coinId);
+    let bar = widget.querySelector('.ai-sentiment-bar');
+    let text = widget.querySelector('.ai-sentiment-output');
+    
+    if (bar && text) {
+        text.textContent = `${state.score}% ${state.label}`;
+        text.className = `ai-sentiment-output ${state.score >= 50 ? 'bullish' : 'bearish'}`;
+        bar.style.width = `${state.score}%`;
+    }
+}
+
+// ============================================================
+// WEBSOCKET WITH AUTO-RECONNECT
+// ============================================================
+
+function initWebSocket() {
+    if (ws) { try { ws.close(); } catch(e) {} }
+    if (pollInterval) clearInterval(pollInterval);
+    if (wsReconnectTimer) clearTimeout(wsReconnectTimer);
+
+    var streams = CRYPTO_CONFIG.map(function(c) { return c.binanceSymbol.toLowerCase() + '@ticker'; }).join('/');
+    ws = new WebSocket('wss://stream.binance.com:9443/ws/' + streams);
+
+    ws.onopen = function() {
+        isFailover = false;
+        wsReconnectAttempt = 0;
+        var dot = document.getElementById('statusDot');
+        if (dot) dot.className = 'status-dot';
+        var txt = document.getElementById('statusText');
+        if (txt) txt.textContent = 'Live Sync';
+    };
+
+    ws.onmessage = function(e) {
+        var msg = JSON.parse(e.data);
+        var coin = CRYPTO_CONFIG.find(function(c) { return c.binanceSymbol === msg.s; });
+        if (!coin) return;
+        var prev = currentData[coin.id] ? currentData[coin.id].price : parseFloat(msg.c);
+        currentData[coin.id] = {
+            price: parseFloat(msg.c), prevPrice: prev,
+            changePercent: parseFloat(msg.P), high: parseFloat(msg.h),
+            low: parseFloat(msg.l), volume: parseFloat(msg.v),
+            marketCap: parseFloat(msg.c) * parseFloat(msg.v) * 0.5
+        };
+        pushPrice(coin.id, parseFloat(msg.c));
+        updateCard(coin.id);
+        renderSparkline(coin.id);
+        updateCardAISentiment(coin.id);
+        updatePortfolioDisplay(coin.id);
+        checkAlerts();
+        updateSentiment();
+        updatePortfolioSummary();
+        var lu = document.getElementById('lastUpdated');
+        if (lu) lu.textContent = getTimeString();
+    };
+
+    ws.onerror = function() { handleDisconnect(); };
+    ws.onclose = function() { handleDisconnect(); };
+}
+
+function handleDisconnect() {
+    if (isFailover) return;
+    var dot = document.getElementById('statusDot');
+    if (dot) dot.className = 'status-dot reconnecting';
+    var txt = document.getElementById('statusText');
+    if (txt) txt.textContent = 'Reconnecting...';
+
+    var delay = WS_RECONNECT_DELAYS[Math.min(wsReconnectAttempt, WS_RECONNECT_DELAYS.length - 1)];
+    wsReconnectAttempt++;
+    wsReconnectTimer = setTimeout(function() {
+        if (!isFailover) initWebSocket();
+    }, delay);
+
+    if (wsReconnectAttempt >= 3) startFailover();
+}
+
+function startFailover() {
+    isFailover = true;
+    var dot = document.getElementById('statusDot');
+    if (dot) dot.className = 'status-dot failover';
+    var txt = document.getElementById('statusText');
+    if (txt) txt.textContent = 'Failover';
+    pollInterval = setInterval(function() {
+        CRYPTO_CONFIG.forEach(function(coin) {
+            var prev = currentData[coin.id] ? currentData[coin.id].price : SIMULATED_BASE[coin.id];
+            var next = prev * (1 + (Math.random() - 0.5) * 0.002);
+            currentData[coin.id] = {
+                price: next, prevPrice: prev,
+                changePercent: (Math.random() - 0.5) * 3,
+                high: next * 1.02, low: next * 0.98,
+                volume: Math.random() * 1e8, marketCap: next * 1e7
+            };
+            pushPrice(coin.id, next);
+            updateCard(coin.id);
+            renderSparkline(coin.id);
+            updateCardAISentiment(coin.id);
+            updatePortfolioDisplay(coin.id);
+        });
+        checkAlerts();
+        updateSentiment();
+        updatePortfolioSummary();
+        var lu = document.getElementById('lastUpdated');
+        if (lu) lu.textContent = getTimeString();
+    }, 2000);
+}
+
+function fetchFallbackData() {
+    if (!isFailover && ws) {
+        ws.close();
+        initWebSocket();
+    }
+}
+
+// ============================================================
+// CARD SYSTEM
+// ============================================================
+
+function getAlertForCoin(coinId) {
+    return alerts.find(function(a) { return a.coinId === coinId && !a.triggered; });
+}
+
+function createCard(coin) {
+    var card = document.createElement('div');
+    card.className = 'card' + (favorites.indexOf(coin.id) > -1 ? ' favorited' : '');
+    card.id = 'card-' + coin.id;
+    card.setAttribute('data-id', coin.id);
+    card.setAttribute('data-name', coin.name.toLowerCase());
+    card.setAttribute('data-symbol', coin.id);
+
+    var alert = getAlertForCoin(coin.id);
+    var bellClass = alert ? 'icon-btn has-alert' : 'icon-btn';
+    var bellIcon = alert ? '🔔' : '🔕';
+    var favClass = favorites.indexOf(coin.id) > -1 ? 'icon-btn fav-active' : 'icon-btn';
+    var favIcon = favorites.indexOf(coin.id) > -1 ? '★' : '☆';
+    var pf = portfolio[coin.id] || {};
+
+    card.innerHTML =
+        '<div class="card-header">' +
+            '<div class="card-title">' +
+                '<div class="card-icon ' + coin.id + '">' + coin.icon + '</div>' +
+                '<div class="card-name"><h3>' + coin.name + '</h3><span>' + coin.id.toUpperCase() + '</span></div>' +
+            '</div>' +
+            '<div class="card-actions">' +
+                '<button class="' + favClass + '" id="fav-' + coin.id + '" title="Add to favorites">' + favIcon + '</button>' +
+                '<button class="' + bellClass + '" id="bell-' + coin.id + '" title="Set price alert">' + bellIcon + '</button>' +
+            '</div>' +
+        '</div>' +
+        '<div class="price-section">' +
+            '<div class="price-row">' +
+                '<div class="price-main" id="price-' + coin.id + '">$--.--</div>' +
+                '<span class="price-change" id="change-' + coin.id + '">--.--%</span>' +
+            '</div>' +
+        '</div>' +
+        
+        '<div class="ai-sentiment-widget" id="ai-sentiment-' + coin.id + '">' +
+            '<div class="ai-sentiment-meta">' +
+                '<span class="ai-sentiment-title">AI Predictive Sentiment</span>' +
+                '<span class="ai-sentiment-output">50% NEUTRAL SYNAPSE</span>' +
+            '</div>' +
+            '<div class="ai-sentiment-track">' +
+                '<div class="ai-sentiment-bar" style="width: 50%;"></div>' +
+            '</div>' +
+        '</div>' +
+
+        '<div class="sparkline-wrap"><svg id="spark-' + coin.id + '" viewBox="0 0 120 40" preserveAspectRatio="none"></svg></div>' +
+        '<div class="mini-stats">' +
+            '<div class="mini-stat"><div class="mini-stat-label">24h High</div><div class="mini-stat-value" id="high-' + coin.id + '">--</div></div>' +
+            '<div class="mini-stat"><div class="mini-stat-label">24h Low</div><div class="mini-stat-value" id="low-' + coin.id + '">--</div></div>' +
+            '<div class="mini-stat"><div class="mini-stat-label">Volume</div><div class="mini-stat-value" id="vol-' + coin.id + '">--</div></div>' +
+            '<div class="mini-stat"><div class="mini-stat-label">Mkt Cap</div><div class="mini-stat-value" id="cap-' + coin.id + '">--</div></div>' +
+        '</div>' +
+        '<div class="portfolio-input">' +
+            '<input type="number" id="pf-qty-' + coin.id + '" placeholder="Qty" step="0.0001" value="' + (pf.quantity || '') + '">' +
+            '<input type="number" id="pf-cost-' + coin.id + '" placeholder="Avg Cost" step="0.01" value="' + (pf.avgCost || '') + '">' +
+        '</div>' +
+        '<div class="pf-result">' +
+            '<span class="pf-result-label">Value / P&L</span>' +
+            '<span class="pf-result-value" id="pf-val-' + coin.id + '">$0.00</span>' +
+            '<span class="pf-result-value" id="pf-pnl-' + coin.id + '">0.00%</span>' +
+        '</div>' +
+        '<div class="trade-divider"></div>' +
+        '<div class="trade-buttons">' +
+            '<a class="trade-btn-primary trade-binance" href="https://www.binance.com/register?ref=1050447262" target="_blank" rel="noopener">' +
+                '<span class="btn-icon">B</span>Trade on Binance</a>' +
+            '<a class="trade-btn-primary trade-coinbase" href="https://advanced.coinbase.com/join/NXYFXEZ" target="_blank" rel="noopener">' +
+                '<span class="btn-icon">C</span>Trade on Coinbase</a>' +
+        '</div>' +
+        '<div class="chart-container" id="chart-' + coin.id + '">' +
+            '<div class="chart-header">' +
+                '<div class="chart-title">' + coin.name + ' Chart</div>' +
+                '<button class="chart-close" id="chartclose-' + coin.id + '">&times;</button>' +
+            '</div>' +
+            '<div class="tv-chart" id="tv-' + coin.id + '"></div>' +
+        '</div>';
+
+    card.querySelector('#fav-' + coin.id).addEventListener('click', function(e) {
+        e.stopPropagation();
+        toggleFavorite(coin.id);
+    });
+
+    card.querySelector('#bell-' + coin.id).addEventListener('click', function(e) {
+        e.stopPropagation();
+        openAlertModal(coin.id);
+    });
+
+    card.querySelector('#chartclose-' + coin.id).addEventListener('click', function(e) {
+        e.stopPropagation();
+        closeChart(coin.id);
+    });
+
+    var qtyInput = card.querySelector('#pf-qty-' + coin.id);
+    var costInput = card.querySelector('#pf-cost-' + coin.id);
+    if (qtyInput) qtyInput.addEventListener('input', function() { updatePortfolio(coin.id); });
+    if (costInput) costInput.addEventListener('input', function() { updatePortfolio(coin.id); });
+
+    card.addEventListener('click', function(e) {
+        if (e.target.closest('.icon-btn') || e.target.closest('.trade-btn-primary') || e.target.closest('.chart-close') || e.target.closest('.chart-container') || e.target.closest('input')) return;
+        toggleChart(coin.id);
+    });
+
+    return card;
+}
+
+function updateCard(coinId) {
+    var d = currentData[coinId];
+    if (!d) return;
+    var priceEl = document.getElementById('price-' + coinId);
+    if (priceEl) {
+        var oldText = priceEl.textContent;
+        var newText = formatPrice(d.price);
+        priceEl.textContent = newText;
+        if (oldText !== newText && oldText !== '$--.--') {
+            priceEl.classList.remove('price-flash-up', 'price-flash-down');
+            void priceEl.offsetWidth;
+            priceEl.classList.add(d.price >= d.prevPrice ? 'price-flash-up' : 'price-flash-down');
+        }
+    }
+    var ch = document.getElementById('change-' + coinId);
+    if (ch) {
+        ch.textContent = formatPercent(d.changePercent);
+        ch.className = 'price-change ' + (d.changePercent >= 0 ? 'positive' : 'negative');
+    }
+    var hEl = document.getElementById('high-' + coinId);
+    if (hEl) hEl.textContent = formatPrice(d.high);
+    var lEl = document.getElementById('low-' + coinId);
+    if (lEl) lEl.textContent = formatPrice(d.low);
+    var vEl = document.getElementById('vol-' + coinId);
+    if (vEl) vEl.textContent = formatVolume(d.volume);
+    var cEl = document.getElementById('cap-' + coinId);
+    if (cEl) cEl.textContent = formatVolume(d.marketCap);
+    
+    if (modalCoinId === coinId) {
+        var mc = document.getElementById('modalCurrentPrice');
+        if (mc) mc.textContent = formatPrice(d.price);
+    }
+}
+
+function toggleChart(coinId) {
+    var c = document.getElementById('chart-' + coinId);
+    if (!c) return;
+    if (c.classList.contains('active')) { closeChart(coinId); return; }
+    c.classList.add('active');
+    var coin = CRYPTO_CONFIG.find(function(c) { return c.id === coinId; });
+    var tv = document.getElementById('tv-' + coinId);
+    if (tv) {
+        tv.innerHTML =
+            '<iframe src="https://s.tradingview.com/widgetembed/?frameElementId=tradingview_chart&symbol=' +
+            encodeURIComponent(coin.tvSymbol) + '&interval=D&theme=dark&style=1&timezone=Exchange" ' +
+            'width="100%" height="100%" frameborder="0" allowtransparency="true" scrolling="no" allowfullscreen></iframe>';
+    }
+}
+
+function closeChart(coinId) {
+    var c = document.getElementById('chart-' + coinId);
+    if (c) c.classList.remove('active');
+    var tv = document.getElementById('tv-' + coinId);
+    if (tv) tv.innerHTML = '';
+}
+
+// ============================================================
+// FAVORITES SYSTEM
+// ============================================================
+
+function loadFavorites() {
+    try { favorites = JSON.parse(localStorage.getItem('manthano_favorites')) || []; } catch(e) { favorites = []; }
+}
+
+function syncGlowState(coinId) {
+    var card = document.getElementById('card-' + coinId);
+    if (!card) return;
+    if (favorites.indexOf(coinId) > -1) {
+        card.style.setProperty('--card-glow', 'var(--accent-glow)');
+    } else {
+        card.style.setProperty('--card-glow', 'transparent');
+    }
+}
+
+function saveFavorites() {
+    try { localStorage.setItem('manthano_favorites', JSON.stringify(favorites)); } catch(e) {}
+}
+
+function toggleFavorite(coinId) {
+    var idx = favorites.indexOf(coinId);
+    if (idx > -1) favorites.splice(idx, 1);
+    else favorites.push(coinId);
+    saveFavorites();
+    updateFavButton(coinId);
+    updateFavCardClass(coinId);
+    syncGlowState(coinId);
+    sortCards();
+}
+
+function updateFavButton(coinId) {
+    var btn = document.getElementById('fav-' + coinId);
+    if (!btn) return;
+    var isFav = favorites.indexOf(coinId) > -1;
+    btn.className = isFav ? 'icon-btn fav-active' : 'icon-btn';
+    btn.innerHTML = isFav ? '★' : '☆';
+}
+
+function updateFavCardClass(coinId) {
+    var card = document.getElementById('card-' + coinId);
+    if (!card) return;
+    if (favorites.indexOf(coinId) > -1) card.classList.add('favorited');
+    else card.classList.remove('favorited');
+}
+
+function sortCards() {
+    var grid = document.getElementById('cryptoGrid');
+    if (!grid) return;
+    var cards = Array.from(grid.children);
+    cards.sort(function(a, b) {
+        var aFav = favorites.indexOf(a.dataset.id) > -1 ? 0 : 1;
+        var bFav = favorites.indexOf(b.dataset.id) > -1 ? 0 : 1;
+        return aFav - bFav;
+    });
+    cards.forEach(function(card) { grid.appendChild(card); });
+}
+
+// ============================================================
+// ALERT MODAL
+// ============================================================
+
+function openAlertModal(coinId) {
+    modalCoinId = coinId;
+    var coin = CRYPTO_CONFIG.find(function(c) { return c.id === coinId; });
+    var data = currentData[coinId];
+    var icon = document.getElementById('modalCoinIcon');
+    if (icon) icon.textContent = '🦁';
+    var name = document.getElementById('modalCoinName');
+    if (name) name.textContent = 'Set ' + coin.name + ' Alert';
+    var cp = document.getElementById('modalCurrentPrice');
+    if (cp) cp.textContent = data ? formatPrice(data.price) : '$--.--';
+    var existing = getAlertForCoin(coinId);
+    var ap = document.getElementById('modalAlertPrice');
+    if (ap) {
+        ap.value = existing ? existing.targetPrice : '';
+        document.getElementById('alertModal').classList.add('active');
+        setTimeout(function() { ap.focus(); }, 100);
+    }
+}
+
+function closeAlertModal() {
+    var am = document.getElementById('alertModal');
+    if (am) am.classList.remove('active');
+    modalCoinId = null;
+}
+
+function saveModalAlert() {
+    if (!modalCoinId) return;
+    var price = parseFloat(document.getElementById('modalAlertPrice').value);
+    var type = document.getElementById('modalAlertType').value;
+    if (isNaN(price) || price <= 0) { alert('Enter a valid target price'); return; }
+    alerts = alerts.filter(function(a) { return a.coinId !== modalCoinId; });
+    alerts.push({ coinId: modalCoinId, targetPrice: price, alertType: type, triggered: false });
+    saveAlerts();
+    updateBellStates();
+    closeAlertModal();
+}
+
+function updateBellStates() {
+    CRYPTO_CONFIG.forEach(function(coin) {
+        var btn = document.getElementById('bell-' + coin.id);
+        var alert = getAlertForCoin(coin.id);
+        if (!btn) return;
+        if (alert) { btn.className = 'icon-btn has-alert'; btn.innerHTML = '🔔'; }
+        else { btn.className = 'icon-btn'; btn.innerHTML = '🔕'; }
+    });
+}
+
+// ============================================================
+// DIRECT EMAIL FEEDBACK CONTROLLER
+// ============================================================
+
+function openFeedbackModal() {
+    document.getElementById('feedbackModal').classList.add('active');
+    setTimeout(function() { document.getElementById('fbContact').focus(); }, 100);
+}
+
+function closeFeedbackModal() {
+    document.getElementById('feedbackModal').classList.remove('active');
+    document.getElementById('fbContact').value = '';
+    document.getElementById('fbMessage').value = '';
+}
+
+function sendFeedbackToDeveloper() {
+    var contact = document.getElementById('fbContact').value.trim();
+    var msg = document.getElementById('fbMessage').value.trim();
+    
+    if (!msg) { alert('Please enter your suggestion or feedback first.'); return; }
+    
+    var emailRecipient = "manthano.crypto@gmail.com";
+    var subject = encodeURIComponent("Manthano App - User Feedback & Suggestion");
+    
+    var emailBodyText = "Hello Developer,\n\n";
+    emailBodyText += "You received a new feedback entry via the Manthano UI:\n\n";
+    emailBodyText += "User Contact Info: " + (contact || "Not provided") + "\n";
+    emailBodyText += "Message / Suggestion:\n" + msg + "\n\n";
+    emailBodyText += "--- Sent via Premium Crypto Alerts Platform ---";
+    
+    var body = encodeURIComponent(emailBodyText);
+    
+    // ማናቸውንም ሚስቴክ ለማስቀረት የደህንነቱ ስራ ቀጥታ በ mailto ተከናውኗል
+    window.location.href = "mailto:" + emailRecipient + "?subject=" + subject + "&body=" + body;
+
+    closeFeedbackModal();
+}
+
+// ============================================================
+// ALERT LIFECYCLE
+// ============================================================
+
+function loadAlerts() {
+    try { alerts = JSON.parse(localStorage.getItem('manthano_alerts_v5')) || []; } catch(e) { alerts = []; }
+}
+
+function saveAlerts() {
+    try { localStorage.setItem('manthano_alerts_v5', JSON.stringify(alerts)); } catch(e) {}
+}
+
+function checkAlerts() {
+    var triggered = false;
+    alerts.forEach(function(alert) {
+        if (alert.triggered) return;
+        var d = currentData[alert.coinId];
+        if (!d || !d.price) return;
+        var prev = d.prevPrice || alert.targetPrice;
+        var hit = false;
+        if (alert.alertType === 'percent') {
+            var change = Math.abs(d.changePercent);
+            hit = change >= alert.targetPrice;
+        } else if (alert.alertType === 'below') {
+            hit = d.price <= alert.targetPrice && prev > alert.targetPrice;
+        } else {
+            hit = d.price >= alert.targetPrice && prev < alert.targetPrice;
+        }
+        if (hit) {
+            alert.triggered = true;
+            triggered = true;
+            var coin = CRYPTO_CONFIG.find(function(c) { return c.id === alert.coinId; });
+            var name = coin ? coin.name : alert.coinId;
+            startAlarmLoop();
+            startTitlePulse(name);
+            startFaviconPulse();
+            showHUD(name, alert.targetPrice, d.price, alert.coinId);
+            sendBrowserNotification('🦁 ' + name + ' Alert', 'Target ' + formatPrice(alert.targetPrice) + ' reached! Now: ' + formatPrice(d.price));
+            var card = document.getElementById('card-' + alert.coinId);
+            if (card) {
+                card.classList.remove('lion-trigger');
+                void card.offsetWidth;
+                card.classList.add('lion-trigger');
+            }
+            var bell = document.getElementById('bell-' + alert.coinId);
+            if (bell) { bell.className = 'icon-btn triggered'; bell.innerHTML = '🔔'; }
+        }
+    });
+    if (triggered) saveAlerts();
+}
+
+// ============================================================
+// SEARCH
+// ============================================================
+
+function setupSearch() {
+    var si = document.getElementById('searchInput');
+    if (!si) return;
+    si.addEventListener('input', function() {
+        var q = this.value.toLowerCase().trim();
+        var count = 0;
+        document.querySelectorAll('.card').forEach(function(card) {
+            var match = card.getAttribute('data-name').includes(q) || card.getAttribute('data-symbol').includes(q);
+            card.style.display = match ? '' : 'none';
+            if (match) count++;
+        });
+        var nr = document.getElementById('noResults');
+        if (nr) nr.style.display = count === 0 ? 'block' : 'none';
+    });
+}
+
+// ============================================================
+// INTERSECTION OBSERVER FOR CARD ANIMATIONS
+// ============================================================
+
+function initCardAnimations() {
+    var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+    document.querySelectorAll('.card').forEach(function(card) {
+        observer.observe(card);
+    });
+}
+
+// ============================================================
+// INITIALIZATION
+// ============================================================
+
+function init() {
+    loadAlerts();
+    loadFavorites();
+    loadPortfolio();
+    initTheme();
+    initPullToRefresh();
+    initPriceHistory();
+    showNotifToast();
+
+    var grid = document.getElementById('cryptoGrid');
+    if (grid) {
+        CRYPTO_CONFIG.forEach(function(coin) {
+            currentData[coin.id] = {
+                price: SIMULATED_BASE[coin.id], prevPrice: SIMULATED_BASE[coin.id],
+                changePercent: 0, high: SIMULATED_BASE[coin.id] * 1.01,
+                low: SIMULATED_BASE[coin.id] * 0.99, volume: 1e7, marketCap: 1e9
+            };
+            grid.appendChild(createCard(coin));
+            updateCard(coin.id);
+            renderSparkline(coin.id);
+            updateCardAISentiment(coin.id);
+            updatePortfolioDisplay(coin.id);
+            syncGlowState(coin.id);
+        });
+    }
+
+    updateBellStates();
+    sortCards();
+    setupSearch();
+    updateSentiment();
+    updatePortfolioSummary();
+    initWebSocket();
+    initCardAnimations();
+    cosmosInitModule();
+
+    // Alert Modal events
+    var mc = document.getElementById('modalClose');
+    if (mc) mc.addEventListener('click', closeAlertModal);
+    var am = document.getElementById('alertModal');
+    if (am) am.addEventListener('click', function(e) { if (e.target === this) closeAlertModal(); });
+    var msa = document.getElementById('modalSaveAlert');
+    if (msa) msa.addEventListener('click', saveModalAlert);
+    var map = document.getElementById('modalAlertPrice');
+    if (map) map.addEventListener('keydown', function(e) { if (e.key === 'Enter') saveModalAlert(); });
+
+    // Feedback Modal events
+    var ft = document.getElementById('feedbackTrigger');
+    if (ft) ft.addEventListener('click', openFeedbackModal);
+    var fc = document.getElementById('feedbackClose');
+    if (fc) fc.addEventListener('click', closeFeedbackModal);
+    var fm = document.getElementById('feedbackModal');
+    if (fm) fm.addEventListener('click', function(e) { if (e.target === this) closeFeedbackModal(); });
+    var msf = document.getElementById('modalSendFeedback');
+    if (msf) msf.addEventListener('click', sendFeedbackToDeveloper);
+
+    // Toast events
+    var ben = document.getElementById('btnEnableNotif');
+    if (ben) ben.addEventListener('click', requestNotificationPermission);
+    var bdn = document.getElementById('btnDismissNotif');
+    if (bdn) bdn.addEventListener('click', function() { document.getElementById('notifToast').classList.remove('visible'); });
+
+    // HUD events
+    var bhd = document.getElementById('btnHudDismiss');
+    if (bhd) bhd.addEventListener('click', hideHUD);
+    var ho = document.getElementById('hudOverlay');
+    if (ho) ho.addEventListener('click', function(e) { if (e.target === this) hideHUD(); });
+
+    // Mute HUD
+    var mh = document.getElementById('muteHud');
+    if (mh) mh.addEventListener('click', stopAlarmLoop);
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') { closeAlertModal(); closeFeedbackModal(); hideHUD(); }
+    });
+}
+
+document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
+</script>
+</body>
+</html>
